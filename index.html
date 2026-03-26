@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tree Testing — UX Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F5F4F0;
+      color: #111;
+      min-height: 100vh;
+      padding: 0 0 5rem;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: #111;
+      padding: 0 2rem;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+    }
+
+    .firm-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .firm-mark {
+      width: 24px;
+      height: 24px;
+      background: #E8FF47;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .firm-name {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.01em;
+    }
+
+    .firm-type {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #888;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Study intro band */
+    .study-band {
+      background: #fff;
+      border-bottom: 1px solid #E0DFDB;
+      padding: 2rem 2rem 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .study-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 0.4rem;
+    }
+
+    .study-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    .study-subject {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #111;
+      color: #E8FF47;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 3px;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Per-task progress */
+    .header {
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 3px;
+      background: #DDDDD8;
+      border-radius: 999px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #111;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    /* Task card */
+    .task-card {
+      background: #fff;
+      border-left: 4px solid #111;
+      border-radius: 0 8px 8px 0;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .task-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 0.4rem;
+    }
+
+    .task-text {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: #111;
+    }
+
+    .instructions {
+      font-size: 0.8rem;
+      color: #777;
+      margin-bottom: 1.25rem;
+      padding-left: 0.1rem;
+    }
+
+    /* Tree */
+    .tree {
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #E0DFDB;
+      overflow: hidden;
+    }
+
+    .tree-node {
+      border-bottom: 1px solid #F0EFE9;
+    }
+
+    .tree-node:last-child > .node-row {
+      border-bottom: none;
+    }
+
+    .node-row {
+      display: flex;
+      align-items: center;
+      padding: 0.8rem 1.25rem;
+      cursor: pointer;
+      transition: background 0.1s;
+      user-select: none;
+      gap: 0.6rem;
+    }
+
+    .node-row:hover { background: #F5F4F0; }
+
+    .node-row.leaf:hover { background: #EEEDF0; }
+
+    .node-row.leaf:hover .node-label { color: #111; }
+
+    .arrow {
+      font-size: 0.6rem;
+      color: #BBBAB5;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+      width: 12px;
+      text-align: center;
+    }
+
+    .node-row.open > .arrow {
+      transform: rotate(90deg);
+      color: #111;
+    }
+
+    .node-label {
+      font-size: 0.95rem;
+      color: #222;
+      flex: 1;
+      transition: color 0.1s;
+    }
+
+    .node-row:not(.leaf) > .node-label { font-weight: 600; }
+
+    .node-children {
+      display: none;
+      background: #FAFAF7;
+      border-top: 1px solid #EEECEA;
+    }
+
+    .node-children.open { display: block; }
+
+    .node-children .tree-node { border-bottom: 1px solid #EEECEA; }
+    .node-children .tree-node:last-child { border-bottom: none; }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      padding: 2rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-selection {
+      font-size: 0.95rem;
+      color: #111;
+      background: #F5F4F0;
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0 1.5rem;
+      font-style: italic;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: background 0.12s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+      background: #111;
+      color: #E8FF47;
+    }
+
+    .btn-primary:hover { background: #333; }
+
+    .btn-secondary {
+      background: #EEECEA;
+      color: #111;
+    }
+
+    .btn-secondary:hover { background: #DDDDD8; }
+
+    /* Thank you screen */
+    .thankyou-band {
+      background: #111;
+      min-height: calc(100vh - 52px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .thankyou-inner {
+      max-width: 420px;
+    }
+
+    .thankyou-mark {
+      width: 48px;
+      height: 48px;
+      background: #E8FF47;
+      border-radius: 6px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .thankyou h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .thankyou p {
+      font-size: 1rem;
+      color: #999;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+  // ─── Tasks ────────────────────────────────────────────────────
+  const TASKS = [
+    "Your car insurance company requires proof that you are currently a full-time student. Where on this website would you find that document?",
+    "You received a grade you think was unfair. Where would you go to formally dispute it?",
+    "You're applying for a part-time job on campus to help cover your living expenses. Where would you look?",
+    "You need an official copy of your grades sent directly to a graduate school you're applying to. Where would you go?",
+    "You want to switch your major from Business Administration to Psychology. Where do you start?",
+    "You missed a week of classes due to illness and want to understand the school's official policy on absences. Where would you find it?",
+    "You're struggling with stress and want to talk to someone on campus confidentially. Where would you look?",
+    "You got married over the summer and need to update your legal name on all university records. Where would you do that?",
+    "You want to find out which specific courses you still need to complete before you can graduate. Where would you look?",
+    "You're interested in starting a new student organization on campus. Where would you find information on how to do that?",
+  ];
+
+  // ─── Tree ─────────────────────────────────────────────────────
+  const TREE = [
+    {
+      id: 'about', label: 'About the University', children: [
+        { id: 'mission',       label: 'Mission & History' },
+        { id: 'leadership',    label: 'Leadership & Administration' },
+        { id: 'accreditation', label: 'Accreditation' },
+        { id: 'campus-map',    label: 'Campus Map & Directions' },
+        { id: 'news',          label: 'News & Media' },
+        { id: 'contact',       label: 'Contact Us' },
+      ]
+    },
+    {
+      id: 'admissions', label: 'Admissions', children: [
+        { id: 'undergrad',     label: 'Undergraduate Admissions' },
+        { id: 'graduate',      label: 'Graduate Admissions' },
+        { id: 'transfer',      label: 'Transfer Students' },
+        { id: 'international', label: 'International Students' },
+        { id: 'tuition-fees',  label: 'Tuition & Fees' },
+        { id: 'financial-aid', label: 'Financial Aid' },
+        { id: 'visit',         label: 'Visit Campus' },
+      ]
+    },
+    {
+      id: 'academics', label: 'Academics', children: [
+        { id: 'programs',    label: 'Programs & Degrees' },
+        { id: 'catalog',     label: 'Course Catalog' },
+        { id: 'calendar',    label: 'Academic Calendar' },
+        { id: 'schools',     label: 'Schools & Colleges' },
+        {
+          id: 'policies', label: 'Academic Policies', children: [
+            { id: 'grade-appeals', label: 'Grade Appeals' },
+            { id: 'attendance',    label: 'Attendance Policy' },
+            { id: 'integrity',     label: 'Academic Integrity' },
+            { id: 'withdrawal',    label: 'Course Withdrawal' },
+          ]
+        },
+        { id: 'research',    label: 'Research' },
+        { id: 'faculty-dir', label: 'Faculty Directory' },
+      ]
+    },
+    {
+      id: 'student-services', label: 'Student Services', children: [
+        {
+          id: 'health', label: 'Health & Counseling', children: [
+            { id: 'medical',    label: 'Medical Services' },
+            { id: 'counseling', label: 'Counseling & Mental Health' },
+            { id: 'insurance',  label: 'Student Health Insurance' },
+            { id: 'wellness',   label: 'Wellness Programs' },
+          ]
+        },
+        { id: 'disability', label: 'Disability Services' },
+        { id: 'career',     label: 'Career Center' },
+        {
+          id: 'housing', label: 'Housing & Dining', children: [
+            { id: 'residence',  label: 'Residence Halls' },
+            { id: 'meal-plans', label: 'Meal Plans' },
+            { id: 'off-campus', label: 'Off-Campus Housing' },
+          ]
+        },
+        { id: 'safety',     label: 'Campus Safety' },
+        { id: 'diversity',  label: 'Diversity & Inclusion' },
+      ]
+    },
+    {
+      id: 'current-students', label: 'Current Students', children: [
+        {
+          id: 'registrar', label: 'Registrar', children: [
+            { id: 'enrollment-verification', label: 'Enrollment Verification' },
+            { id: 'transcripts',             label: 'Transcripts & Records' },
+            { id: 'graduation',              label: 'Graduation & Diplomas' },
+            { id: 'change-of-major',         label: 'Change of Major' },
+            { id: 'name-change',             label: 'Name & Address Changes' },
+            { id: 'degree-audit',            label: 'Degree Audit' },
+          ]
+        },
+        {
+          id: 'billing', label: 'Financial Aid & Billing', children: [
+            { id: 'aid-status',   label: 'Aid Status & Awards' },
+            { id: 'pay-bill',     label: 'Pay Your Bill' },
+            { id: 'scholarships', label: 'Scholarships' },
+            { id: 'work-study',   label: 'Work-Study Program' },
+          ]
+        },
+        {
+          id: 'student-life', label: 'Student Life', children: [
+            { id: 'clubs',        label: 'Clubs & Organizations' },
+            { id: 'start-a-club', label: 'Start a New Organization' },
+            { id: 'events',       label: 'Events Calendar' },
+            { id: 'athletics',    label: 'Athletics & Recreation' },
+            { id: 'honor',        label: 'Honor Societies' },
+          ]
+        },
+        { id: 'it-support', label: 'IT & Technology' },
+        { id: 'library',    label: 'Library' },
+      ]
+    },
+    {
+      id: 'faculty-staff', label: 'Faculty & Staff', children: [
+        { id: 'hr',              label: 'Human Resources' },
+        { id: 'faculty-res',     label: 'Faculty Resources' },
+        { id: 'staff-directory', label: 'Staff Directory' },
+        { id: 'campus-services', label: 'Campus Services' },
+      ]
+    },
+  ];
+
+  // ─── State ────────────────────────────────────────────────────
+  let currentTask = 0;
+
+  // ─── Render helpers ───────────────────────────────────────────
+  function isLeaf(node) {
+    return !node.children || node.children.length === 0;
+  }
+
+  function renderNode(node, depth) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tree-node';
+
+    const row = document.createElement('div');
+    row.className = 'node-row' + (isLeaf(node) ? ' leaf' : '');
+    row.style.paddingLeft = (1.25 + depth * 1.25) + 'rem';
+
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow';
+    arrow.textContent = isLeaf(node) ? '·' : '▶';
+    row.appendChild(arrow);
+
+    const label = document.createElement('span');
+    label.className = 'node-label';
+    label.textContent = node.label;
+    row.appendChild(label);
+
+    wrapper.appendChild(row);
+
+    if (!isLeaf(node)) {
+      const childContainer = document.createElement('div');
+      childContainer.className = 'node-children';
+      node.children.forEach(child => childContainer.appendChild(renderNode(child, depth + 1)));
+      wrapper.appendChild(childContainer);
+
+      row.addEventListener('click', () => {
+        const open = childContainer.classList.toggle('open');
+        row.classList.toggle('open', open);
+      });
+    } else {
+      row.addEventListener('click', () => showConfirm(node.label));
+    }
+
+    return wrapper;
+  }
+
+  function showConfirm(selectedLabel) {
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <div class="modal-title">Are you sure?</div>
+        <div class="modal-selection">"${selectedLabel}"</div>
+        <div class="modal-buttons">
+          <button class="btn btn-secondary" id="btn-back">Go back</button>
+          <button class="btn btn-primary" id="btn-confirm">Yes, that's my answer</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    document.getElementById('btn-confirm').addEventListener('click', () => {
+      overlay.remove();
+      currentTask++;
+      if (currentTask >= TASKS.length) {
+        showThankYou();
+      } else {
+        renderTask();
+      }
+    });
+
+    document.getElementById('btn-back').addEventListener('click', () => {
+      overlay.remove();
+    });
+  }
+
+  function renderTask() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+
+    const pct = (currentTask / TASKS.length) * 100;
+
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="firm-lockup">
+          <div class="firm-mark"></div>
+          <span class="firm-name">Apex Research Co.</span>
+        </div>
+        <span class="firm-type">UX Studies</span>
+      </div>
+      <div class="study-band">
+        <div style="max-width:660px; margin:0 auto; padding:0 1.5rem;">
+          <div class="study-eyebrow">Tree Test Study</div>
+          <div class="study-title">Example Tree Test</div>
+          <div class="study-subject">Site under test: Wayfinding University</div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="header">
+          <div class="progress-row">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width: ${pct}%"></div>
+            </div>
+            <div class="progress-label">Task ${currentTask + 1} of ${TASKS.length}</div>
+          </div>
+        </div>
+
+        <div class="task-card">
+          <div class="task-label">Your Task</div>
+          <p class="task-text">${TASKS[currentTask]}</p>
+        </div>
+
+        <p class="instructions">Click through the categories to find where you'd go. Select a page to submit your answer.</p>
+
+        <div class="tree" id="tree"></div>
+      </div>
+    `;
+
+    const treeEl = document.getElementById('tree');
+    TREE.forEach(node => treeEl.appendChild(renderNode(node, 0)));
+  }
+
+  function showThankYou() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="firm-lockup">
+          <div class="firm-mark"></div>
+          <span class="firm-name">Apex Research Co.</span>
+        </div>
+        <span class="firm-type">UX Studies</span>
+      </div>
+      <div class="thankyou-band">
+        <div class="thankyou-inner thankyou">
+          <div class="thankyou-mark"></div>
+          <h2>Thanks for participating.</h2>
+          <p>You've completed all ${TASKS.length} tasks.<br>Your responses help us understand how people navigate this structure.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────
+  renderTask();
+</script>
+
+</body>
+</html>
